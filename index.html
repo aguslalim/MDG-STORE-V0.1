@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MDG STORE | Midnight Neon 3D Models</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#05070a', 
+                        darkCard: '#0f1115',
+                        darkBorder: '#1e293b',
+                        neonBlue: '#3b82f6',
+                        neonRed: '#ef4444',
+                    },
+                    boxShadow: {
+                        'neon': '0 0 20px rgba(59, 130, 246, 0.5)',
+                        'neon-intense': '0 0 35px rgba(59, 130, 246, 0.8)',
+                        'neon-amber': '0 0 20px rgba(245, 158, 11, 0.3)',
+                        'neon-red': '0 0 20px rgba(239, 68, 68, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+            transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s ease;
+        }
+
+        /* Glitch Easter Egg Styles */
+        @keyframes glitch-shake {
+            0% { transform: translate(0); }
+            20% { transform: translate(-5px, 5px); }
+            40% { transform: translate(-5px, -5px); }
+            60% { transform: translate(5px, 5px); }
+            80% { transform: translate(5px, -5px); }
+            100% { transform: translate(0); }
+        }
+
+        .glitch-mode {
+            animation: glitch-shake 0.15s infinite !important;
+            filter: hue-rotate(120deg) contrast(1.8) brightness(1.2) !important;
+            pointer-events: none !important;
+            user-select: none !important;
+        }
+
+        .glitch-mode::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15), rgba(0,0,0,0.15) 1px, transparent 1px, transparent 2px);
+            z-index: 9999;
+            pointer-events: none;
+        }
+        
+        .product-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+
+        .dark .product-card:hover {
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.4);
+            border-color: #3b82f6;
+            transform: translateY(-8px);
+        }
+        
+        .dark .product-card:active {
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.7);
+            transform: scale(0.98);
+        }
+
+        /* --- View Detail Sync Logic --- */
+        .view-detail-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(2px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .product-card:hover .view-detail-overlay,
+        .product-card:active .view-detail-overlay {
+            opacity: 1;
+        }
+
+        .view-detail-badge {
+            color: white;
+            font-weight: 800;
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.6rem 1.2rem;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            border-radius: 99px;
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+            transform: translateY(10px);
+            transition: transform 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .product-card:hover .view-detail-badge,
+        .product-card:active .view-detail-badge {
+            transform: translateY(0);
+        }
+
+        .dark .detail-perk:hover, .dark .detail-perk:active {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+        .detail-perk { transition: all 0.3s ease; border: 1px solid transparent; }
+
+        .dark .thumb-active {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
+            opacity: 1 !important;
+        }
+
+        .modal-active { display: flex !important; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        #settings-panel { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .settings-open { transform: translateX(0) !important; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body id="body-main" class="bg-slate-50 text-slate-900 dark:bg-darkBg dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navigasi -->
+    <header class="sticky top-0 z-50 bg-white/70 dark:bg-darkBg/70 backdrop-blur-xl border-b border-slate-200 dark:border-white/5">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer group" onclick="closeDetail()">
+                <div class="bg-blue-600 p-1.5 rounded-lg shadow-lg group-hover:shadow-blue-500/50 transition-all">
+                    <i data-lucide="box" class="text-white w-5 h-5"></i>
+                </div>
+                <span class="text-xl font-extrabold tracking-tight">MDG <span class="text-blue-600 dark:neon-text">STORE</span></span>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleSettings()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-500/20 transition-all">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+                <button onclick="contactWA()" class="bg-slate-900 dark:bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:shadow-neon transition-all flex items-center gap-2">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i> Chat WA
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Settings Sidebar -->
+    <div id="settings-overlay" onclick="toggleSettings()" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden"></div>
+    <div id="settings-panel" class="fixed right-0 top-0 h-screen w-72 bg-white dark:bg-darkCard shadow-2xl z-[70] translate-x-full p-8 flex flex-col border-l border-slate-200 dark:border-white/5">
+        <div class="flex justify-between items-center mb-10">
+            <h3 class="text-xl font-bold italic uppercase tracking-tighter">Menu Utama</h3>
+            <button onclick="toggleSettings()" class="text-slate-400 hover:text-red-500 transition"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+
+        <div class="space-y-6">
+            <label class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] block">Tampilan Global</label>
+            <div class="space-y-3">
+                <button onclick="setTheme('light'); trackEasterEgg();" id="theme-light-btn" class="w-full flex items-center justify-between p-4 rounded-2xl border-2 transition-all group border-blue-600 bg-blue-50 text-blue-600">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="sun" class="w-5 h-5"></i>
+                        <span class="font-bold text-sm">Bright</span>
+                    </div>
+                </button>
+                <button onclick="setTheme('dark'); trackEasterEgg();" id="theme-dark-btn" class="w-full flex items-center justify-between p-4 rounded-2xl border-2 transition-all group border-transparent bg-slate-50 text-slate-400">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="moon" class="w-5 h-5"></i>
+                        <span class="font-bold text-sm">Dark Neon</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- ADMIN LOGIN SECTION (DITAMBAHKAN) -->
+        <div class="space-y-6 mt-8">
+            <label class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] block">Admin Panel</label>
+            
+            <!-- Login Form -->
+            <div id="admin-login-form" class="space-y-4">
+                <input id="admin-username" 
+                       type="text" 
+                       placeholder="Username" 
+                       class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input id="admin-password" 
+                       type="password" 
+                       placeholder="Password" 
+                       class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="adminLogin()" 
+                        class="w-full bg-slate-900 dark:bg-blue-600 text-white py-4 rounded-2xl font-bold text-sm hover:shadow-neon transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    LOGIN AS ADMIN
+                </button>
+            </div>
+
+            <!-- Logged In State -->
+            <div id="admin-logged-in" class="hidden space-y-4">
+                <div class="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-500/30 rounded-3xl flex items-center gap-3">
+                    <i data-lucide="shield-check" class="text-green-500 w-5 h-5"></i>
+                    <div>
+                        <p class="font-bold text-green-600 dark:text-green-400">Logged in as AhmadDuta</p>
+                        <p class="text-xs text-slate-500">Admin Access Granted</p>
+                    </div>
+                </div>
+                <button onclick="openAdminView()" 
+                        class="w-full flex items-center justify-center gap-2 bg-blue-600 text-white py-4 rounded-2xl font-bold hover:shadow-neon transition-all">
+                    <i data-lucide="panel-left" class="w-5 h-5"></i>
+                    BUKA HALAMAN ADMIN
+                </button>
+                <button onclick="adminLogout()" 
+                        class="w-full text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 py-4 rounded-2xl font-bold transition-all">
+                    LOGOUT ADMIN
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-auto pt-8 text-center opacity-30">
+            <p class="text-[9px] font-black tracking-widest uppercase">MDG STORE Assets System</p>
+        </div>
+    </div>
+
+    <!-- MAIN VIEW -->
+    <main id="home-view" class="block animate-in fade-in duration-500 flex-grow">
+        <section class="container mx-auto px-4 mt-6">
+            <div class="relative w-full h-56 md:h-80 rounded-[2.5rem] overflow-hidden shadow-2xl group">
+                <img src="https://images.unsplash.com/photo-1614850523296-d8c1af93d400?auto=format&fit=crop&q=80&w=1200" alt="Banner" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                <div class="absolute bottom-10 left-10 hidden md:block">
+                    <span class="bg-blue-600 text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest mb-4 inline-block shadow-neon">Terbaru</span>
+                    <h2 class="text-4xl font-black text-white dark:neon-text uppercase italic">Paket Cyberpunk Asset</h2>
+                </div>
+            </div>
+            
+            <div class="relative -mt-16 md:-mt-20 px-6 flex flex-col items-center md:items-start md:flex-row md:gap-8">
+                <div class="w-32 h-32 md:w-44 md:h-44 rounded-full border-4 border-white dark:border-darkBg overflow-hidden shadow-2xl bg-white dark:bg-darkCard">
+                    <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&q=80&w=300" alt="Logo" class="w-full h-full object-cover">
+                </div>
+                
+                <div class="mt-4 md:mt-24 text-center md:text-left">
+                    <h1 class="text-3xl md:text-5xl font-extrabold flex items-center justify-center md:justify-start gap-3">
+                        MDG STORE <i data-lucide="badge-check" class="text-blue-500 fill-blue-500/20 w-8 h-8"></i>
+                    </h1>
+                    <p class="text-slate-500 dark:text-slate-400 font-medium max-w-2xl mt-3 leading-relaxed text-lg">
+                        Premium 3D Assets dengan optimasi tingkat tinggi untuk virtual world Anda.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="katalog" class="container mx-auto px-6 py-20">
+            <div class="mb-12 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 p-6 bg-white dark:bg-darkCard rounded-3xl shadow-sm border border-slate-200 dark:border-white/5">
+                <div class="flex gap-3 overflow-x-auto w-full lg:w-auto pb-2 lg:pb-0 hide-scrollbar">
+                    <button onclick="filterCategory('semua')" class="filter-btn px-6 py-3 rounded-2xl text-sm font-bold bg-blue-600 text-white shadow-lg shadow-blue-500/20">Semua</button>
+                    <button onclick="filterCategory('box')" class="filter-btn px-6 py-3 rounded-2xl text-sm font-bold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10">Box</button>
+                    <button onclick="filterCategory('kendaraan')" class="filter-btn px-6 py-3 rounded-2xl text-sm font-bold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10">Kendaraan</button>
+                </div>
+                <div class="relative w-full lg:w-96">
+                    <i data-lucide="search" class="absolute left-5 top-4 w-5 h-5 text-slate-400"></i>
+                    <input type="text" id="searchInput" placeholder="Cari aset 3D..." class="w-full pl-12 pr-6 py-4 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                </div>
+            </div>
+            <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10"></div>
+        </section>
+    </main>
+
+    <!-- DETAIL VIEW -->
+    <div id="detail-view" class="hidden min-h-screen animate-in slide-in-from-bottom-5 duration-500 flex-grow">
+        <div class="container mx-auto px-6 py-12">
+            <button onclick="closeDetail()" class="flex items-center gap-3 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 font-bold mb-12 transition-all">
+                <i data-lucide="arrow-left" class="w-6 h-6"></i> Kembali ke Galeri
+            </button>
+
+            <div class="flex flex-col lg:flex-row gap-16 lg:items-start">
+                <div class="w-full lg:w-1/2 lg:sticky lg:top-28">
+                    <!-- Slider Container -->
+                    <div class="relative w-full aspect-square rounded-[3rem] overflow-hidden bg-white dark:bg-darkCard shadow-2xl border border-transparent dark:border-white/5 mb-6 group">
+                        <img id="detail-img-main" src="" class="w-full h-full object-cover transition-all duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
+                        
+                        <!-- Navigasi Gambar -->
+                        <button onclick="prevImage()" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 dark:bg-black/50 backdrop-blur-md p-4 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:text-blue-500 shadow-lg z-20">
+                            <i data-lucide="chevron-left" class="w-7 h-7"></i>
+                        </button>
+                        <button onclick="nextImage()" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 dark:bg-black/50 backdrop-blur-md p-4 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:text-blue-500 shadow-lg z-20">
+                            <i data-lucide="chevron-right" class="w-7 h-7"></i>
+                        </button>
+                    </div>
+                    <!-- Thumbnails Navigation (3 Foto) -->
+                    <div class="grid grid-cols-3 gap-4" id="detail-thumbnails"></div>
+                </div>
+
+                <div class="w-full lg:w-1/2">
+                    <div class="bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 px-5 py-2 rounded-full text-[11px] font-black uppercase tracking-[0.2em] w-fit mb-8" id="detail-cat">Kategori</div>
+                    <h2 class="text-5xl font-black mb-6 leading-tight dark:neon-text uppercase italic tracking-tighter" id="detail-title">Nama Produk</h2>
+                    <div class="flex items-center gap-4 mb-10">
+                        <p class="text-5xl font-black text-blue-600" id="detail-price">Rp 0</p>
+                    </div>
+                    
+                    <div class="mb-12">
+                        <h4 class="text-xl font-bold mb-4 uppercase italic">Deskripsi Aset</h4>
+                        <p id="detail-desc" class="text-slate-600 dark:text-slate-400 leading-relaxed text-xl"></p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-10">
+                        <div class="detail-perk p-6 bg-slate-100 dark:bg-white/5 rounded-3xl cursor-pointer">
+                            <i data-lucide="zap" class="text-yellow-500 mb-3"></i>
+                            <p class="text-xs text-slate-400 uppercase font-bold tracking-widest">Optimasi</p>
+                            <p class="font-bold">Mesh Low Poly</p>
+                        </div>
+                        <div class="detail-perk p-6 bg-slate-100 dark:bg-white/5 rounded-3xl cursor-pointer">
+                            <i data-lucide="box" class="text-blue-500 mb-3"></i>
+                            <p class="text-xs text-slate-400 uppercase font-bold tracking-widest">Ekstensi</p>
+                            <p class="font-bold">FBX, OBJ, Blend</p>
+                        </div>
+                    </div>
+
+                    <!-- Disclaimer & Peringatan (Dipertahankan) -->
+                    <div class="mb-6 p-5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-500/30 rounded-3xl flex gap-4 items-start">
+                        <i data-lucide="alert-triangle" class="text-amber-500 w-7 h-7 flex-shrink-0"></i>
+                        <p class="text-sm text-amber-800 dark:text-amber-400 leading-relaxed">
+                            <strong>Penting:</strong> Implementasi ke platform Roblox/Unity adalah tanggung jawab mandiri pembeli.
+                        </p>
+                    </div>
+
+                    <div class="mb-8 p-5 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-500/30 rounded-3xl flex gap-4 items-start">
+                        <i data-lucide="shield-alert" class="text-red-500 w-7 h-7 flex-shrink-0"></i>
+                        <p class="text-sm text-red-800 dark:text-red-400 font-bold uppercase tracking-tight">
+                            Dilarang menjual kembali aset ini tanpa lisensi resmi!
+    
